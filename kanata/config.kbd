@@ -1,0 +1,96 @@
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+)
+
+(defsrc
+  caps esc tab lsft pgup pgdn 9 0 spc
+  a   s   d   f   h   j   k   l   ;
+)
+
+(defvar
+  tap-time 200
+  hold-time 150
+  enter-hold 180
+)
+
+(defalias
+  ;; home row mods
+  ;; A hold = Super, and also turns on the "super" layer so S can do more
+  a (tap-hold $tap-time $hold-time a (multi lmet (layer-while-held super)))
+  s (tap-hold $tap-time $hold-time s lalt)
+  d (tap-hold $tap-time $hold-time d lctl)
+  f (tap-hold $tap-time $hold-time f lsft)
+  j (tap-hold $tap-time $hold-time j rsft)
+  k (tap-hold $tap-time $hold-time k rctl)
+  l (tap-hold $tap-time $hold-time l ralt)
+  ; (tap-hold $tap-time $hold-time ; rmet)
+
+  ;; S while A is held: tap = s, hold = supernav (HJKL arrows, Super still held)
+  s-super (tap-hold $tap-time $hold-time s (layer-while-held supernav))
+
+  ;; Space: tap = space, double tap = Backspace, hold = Enter
+  ;; (double tap types a space, then two backspaces: net effect is one Backspace)
+  spc (tap-dance-eager 200 (
+    (tap-hold $enter-hold $enter-hold spc ret)
+    (multi bspc bspc)
+  ))
+
+  ;; Caps: tap = Escape, hold = nav layer
+  capnav (tap-hold $tap-time $hold-time esc (layer-while-held nav))
+
+  ;; PgUp + PgDn: toggle between base and plain (no home row mods)
+  toggle-plain (switch
+    ((base-layer plain)) (layer-switch base) break
+    () (layer-switch plain) break
+  )
+
+  ;; Left Shift + Caps + Tab: toggle between base and moonlight (everything off)
+  toggle-moonlight (switch
+    ((base-layer moonlight)) (layer-switch base) break
+    () (layer-switch moonlight) break
+  )
+)
+
+(defchordsv2
+  (9 0)            (macro c l e a r ret) 50 all-released (moonlight)
+  (pgup pgdn)      @toggle-plain  50 all-released (moonlight)
+  (lsft caps tab)  @toggle-moonlight 50 all-released ()
+)
+
+;; main layer: home row mods, Caps = Esc (hold for nav), Esc = Caps
+(deflayer base
+  @capnav caps tab lsft pgup pgdn 9 0 @spc
+  @a  @s  @d  @f  h   @j  @k  @l  @;
+)
+
+;; same as base but plain letters, no home row mods
+(deflayer plain
+  @capnav caps tab lsft pgup pgdn 9 0 spc
+  a   s   d   f   h   j   k   l   ;
+)
+
+;; for Moonlight: every key is plain, nothing remapped, other combos off
+;; (only Left Shift + Caps + Tab still works, to switch back)
+(deflayer moonlight
+  caps esc tab lsft pgup pgdn 9 0 spc
+  a   s   d   f   h   j   k   l   ;
+)
+
+;; held with Caps: HJKL = arrows, everything else falls through
+(deflayer nav
+  _   _   _   _   _   _   _ _ _
+  _   _   _   _   left down up  rght _
+)
+
+;; active while A is held: only S changes
+(deflayer super
+  _   _   _   _   _   _   _ _ _
+  _   @s-super _   _   _   _   _   _   _
+)
+
+;; active while A and S are held: HJKL = arrows (with Super from A = Super+arrows)
+(deflayer supernav
+  _   _   _   _   _   _   _ _ _
+  _   _   _   _   left down up  rght _
+)
