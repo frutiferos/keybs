@@ -1,96 +1,158 @@
+;; kanata config for "bug" (Dell Latitude laptop keyboard)
+;; Recreates the Borne v8 Vial layout on a normal laptop keyboard.
+;; The whole right side (number, top, home, bottom rows) sits one key to the right,
+;; so the physical H, Y, N and 6 keys are empty, like the gap in the Borne.
+;; Chords below use physical keys: U is on the I key, I is on the O key.
+;; Differences from the Borne are listed in the notes at the bottom.
+
 (defcfg
   process-unmapped-keys yes
   concurrent-tap-hold yes
+  ;; leave Sunshine's remote keyboard alone: the client already remaps
+  ;; the Borne handles its own layout in firmware, so kanata skips it
+  linux-dev-names-exclude (
+    "Keyboard passthrough"
+    "DH747 BCORNE Keyboard"
+    "DH747 BCORNE Mouse"
+  )
 )
 
 (defsrc
-  caps esc tab lsft pgup pgdn 9 0 spc
-  a   s   d   f   h   j   k   l   ;
+  caps esc tab lsft pgup pgdn
+  1 2 3 4 5 6 7 8 9 0 - =
+  q w e r t y u i o p [ ]
+  a s d f g h j k l ; ' ret
+  z x c v b n m , . / rsft
+  spc lalt lmet ralt rctl
 )
 
 (defvar
   tap-time 200
-  hold-time 150
-  enter-hold 180
+  hold-time 220
+  mouse-interval 10
+  mouse-step 6
 )
 
 (defalias
-  ;; home row mods
-  ;; A hold = Super, and also turns on the "super" layer so S can do more
-  a (tap-hold $tap-time $hold-time a (multi lmet (layer-while-held super)))
-  s (tap-hold $tap-time $hold-time s lalt)
-  d (tap-hold $tap-time $hold-time d lctl)
-  f (tap-hold $tap-time $hold-time f lsft)
-  j (tap-hold $tap-time $hold-time j rsft)
-  k (tap-hold $tap-time $hold-time k rctl)
-  l (tap-hold $tap-time $hold-time l ralt)
-  ; (tap-hold $tap-time $hold-time ; rmet)
+  ;; home row mods, left hand: A=Super S=Alt D=Ctrl F=Shift
+  hm-a (tap-hold $tap-time $hold-time a lmet)
+  hm-s (tap-hold $tap-time $hold-time s lalt)
+  hm-d (tap-hold $tap-time $hold-time d lctl)
+  hm-f (tap-hold $tap-time $hold-time f lsft)
+  ;; right hand (every right-hand row shifted one key right): J=Shift K=Ctrl L=Alt ;=Super
+  hm-j (tap-hold $tap-time $hold-time j rsft)
+  hm-k (tap-hold $tap-time $hold-time k rctl)
+  hm-l (tap-hold $tap-time $hold-time l ralt)
+  hm-semi (tap-hold $tap-time $hold-time ; rmet)
 
-  ;; S while A is held: tap = s, hold = supernav (HJKL arrows, Super still held)
-  s-super (tap-hold $tap-time $hold-time s (layer-while-held supernav))
+  ;; space bar = both big Borne thumb keys merged:
+  ;; tap = Space, short hold = Enter (released before the second step),
+  ;; long hold = arrow layer while held
+  ;; both times count from the first press: under 160 Space, 160-700 Enter, over 700 arrows
+  thumb-space (tap-hold 0 160 spc (tap-hold 0 700 ret (layer-while-held nav)))
+  ;; left Alt: tap = Space, hold = numbers layer
+  thumb-lalt (tap-hold $tap-time $hold-time spc (layer-while-held nums))
+  ;; left Super: tap = Dal (types ] ), hold = Super
+  thumb-lmet (tap-hold $tap-time $hold-time ] lmet)
+  ;; right Alt: tap = Space, hold = brackets + mouse layer
+  thumb-ralt (tap-hold $tap-time $hold-time spc (layer-while-held brackmouse))
+  ;; right Ctrl: tap = Jim (types [ ), hold = Backspace
+  thumb-rctl (tap-hold $tap-time $hold-time [ bspc)
 
-  ;; Space: tap = space, double tap = Backspace, hold = Enter
-  ;; (double tap types a space, then two backspaces: net effect is one Backspace)
-  spc (tap-dance-eager 200 (
-    (tap-hold $enter-hold $enter-hold spc ret)
-    (multi bspc bspc)
-  ))
+  ;; mouse
+  mouse-up    (movemouse-up $mouse-interval $mouse-step)
+  mouse-down  (movemouse-down $mouse-interval $mouse-step)
+  mouse-left  (movemouse-left $mouse-interval $mouse-step)
+  mouse-right (movemouse-right $mouse-interval $mouse-step)
+  mouse-slow  (movemouse-speed 40)
+  mouse-fast  (movemouse-speed 250)
+  wheel-up    (mwheel-up 50 120)
+  wheel-down  (mwheel-down 50 120)
 
-  ;; Caps: tap = Escape, hold = nav layer
-  capnav (tap-hold $tap-time $hold-time esc (layer-while-held nav))
+  arabic-hold (layer-while-held arabic)
 
-  ;; PgUp + PgDn: toggle between base and plain (no home row mods)
   toggle-plain (switch
     ((base-layer plain)) (layer-switch base) break
     () (layer-switch plain) break
   )
-
-  ;; Left Shift + Caps + Tab: toggle between base and moonlight (everything off)
   toggle-moonlight (switch
     ((base-layer moonlight)) (layer-switch base) break
     () (layer-switch moonlight) break
   )
 )
 
+;; Three keys need more time than two: 50 ms was too tight for
+;; Left Shift + Caps + Tab, so that chord gets 250 ms.
 (defchordsv2
-  (9 0)            (macro c l e a r ret) 50 all-released (moonlight)
+  (i o)            (macro c l e a r ret) 50 all-released (moonlight)
+  (a s o)          @arabic-hold   50 all-released (moonlight plain)
   (pgup pgdn)      @toggle-plain  50 all-released (moonlight)
-  (lsft caps tab)  @toggle-moonlight 50 all-released ()
+  (lsft caps tab)  @toggle-moonlight 250 all-released ()
 )
 
-;; main layer: home row mods, Caps = Esc (hold for nav), Esc = Caps
 (deflayer base
-  @capnav caps tab lsft pgup pgdn 9 0 @spc
-  @a  @s  @d  @f  h   @j  @k  @l  @;
+  esc caps tab lsft pgup pgdn
+  1 2 3 4 5 XX 6 7 8 9 0 del
+  q w e r t XX y u i o p bspc
+  @hm-a @hm-s @hm-d @hm-f g XX h @hm-j @hm-k @hm-l @hm-semi '
+  z x c v b XX n m , . /
+  @thumb-space @thumb-lalt @thumb-lmet @thumb-ralt @thumb-rctl
 )
 
-;; same as base but plain letters, no home row mods
 (deflayer plain
-  @capnav caps tab lsft pgup pgdn 9 0 spc
-  a   s   d   f   h   j   k   l   ;
+  caps esc tab lsft pgup pgdn
+  1 2 3 4 5 6 7 8 9 0 - =
+  q w e r t y u i o p [ ]
+  a s d f g h j k l ; ' ret
+  z x c v b n m , . / rsft
+  spc lalt lmet ralt rctl
 )
 
-;; for Moonlight: every key is plain, nothing remapped, other combos off
-;; (only Left Shift + Caps + Tab still works, to switch back)
 (deflayer moonlight
-  caps esc tab lsft pgup pgdn 9 0 spc
-  a   s   d   f   h   j   k   l   ;
+  caps esc tab lsft pgup pgdn
+  1 2 3 4 5 6 7 8 9 0 - =
+  q w e r t y u i o p [ ]
+  a s d f g h j k l ; ' ret
+  z x c v b n m , . / rsft
+  spc lalt lmet ralt rctl
 )
 
-;; held with Caps: HJKL = arrows, everything else falls through
+;; held from the space bar (long hold): arrows, I up / J left / K down / L right
 (deflayer nav
-  _   _   _   _   _   _   _ _ _
-  _   _   _   _   left down up  rght _
+  _ _ _ _ _ _
+  _ _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _ XX XX pgdn up _ _ _
+  _ _ _ _ _ _ pgup left down rght _ _
+  _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _
 )
 
-;; active while A is held: only S changes
-(deflayer super
-  _   _   _   _   _   _   _ _ _
-  _   @s-super _   _   _   _   _   _   _
+;; held from left Alt: numbers on the right hand
+(deflayer nums
+  _ _ _ _ _ _
+  _ _ _ _ _ _ . _ _ _ _ _
+  _ _ _ _ _ _ 0 2 4 6 8 XX
+  _ _ _ _ _ _ kp+ 1 3 5 7 9
+  _ _ _ _ _ _ _ = kp* kp/ XX
+  _ _ _ _ _
 )
 
-;; active while A and S are held: HJKL = arrows (with Super from A = Super+arrows)
-(deflayer supernav
-  _   _   _   _   _   _   _ _ _
-  _   _   _   _   left down up  rght _
+;; held from right Alt: brackets on the left hand, mouse on the right hand
+(deflayer brackmouse
+  _ _ _ _ _ _
+  _ XX XX XX XX XX XX XX XX XX XX XX
+  _ XX S-[ S-] XX XX XX @wheel-down @mouse-up @wheel-up XX XX
+  _ XX S-9 S-0 XX XX XX @mouse-left @mouse-down @mouse-right mrgt XX
+  _ XX [ ] XX XX XX XX XX XX XX
+  mlft @mouse-fast @mouse-slow _ _
+)
+
+;; held with A+S+I: same as base, but Tab types the Thal key
+(deflayer arabic
+  _ _ grv _ _ _
+  _ _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _
 )
