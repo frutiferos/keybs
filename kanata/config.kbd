@@ -2,7 +2,7 @@
 ;; Recreates the Borne v8 Vial layout on a normal laptop keyboard.
 ;; The whole right side (number, top, home, bottom rows) sits one key to the right,
 ;; so the physical H, Y, N and 6 keys are empty, like the gap in the Borne.
-;; Chords below use physical keys: U is on the I key, I is on the O key.
+;; Chords below use physical keys: U is on the I key, I is on the O key, O is on the P key.
 ;; Differences from the Borne are listed in the notes at the bottom.
 
 (defcfg
@@ -84,7 +84,7 @@
 ;; Three keys need more time than two: 50 ms was too tight for
 ;; Left Shift + Caps + Tab, so that chord gets 250 ms.
 (defchordsv2
-  (i o)            (macro c l e a r ret) 50 all-released (moonlight)
+  (o p)            (macro c l e a r ret) 50 all-released (moonlight)
   (a s o)          @arabic-hold   50 all-released (moonlight plain)
   (pgup pgdn)      @toggle-plain  50 all-released (moonlight)
   (lsft caps tab)  @toggle-moonlight 250 all-released ()
