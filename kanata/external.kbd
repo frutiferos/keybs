@@ -89,7 +89,7 @@
   tab  q    w    e    r    t    brdn brup y    u    i    o    p    bspc
   esc  @hm-a @hm-s @hm-d @hm-f g voldwn volu h  @hm-j @hm-k @hm-l @hm-; '
   lctl z    x    c    v    b    XX   pp   n    m    ,    .    /
-  XX   XX   XX   @td2 @td0 spc  @td6 @td1 @td5 XX   XX   XX
+  XX   XX   XX   @td2 @td0 spc  XX   @td6 @td1 @td5 XX   XX
   XX   XX   XX   XX   XX   XX
 )
 
@@ -119,7 +119,7 @@
   _    _    XX   S-[  S-]  XX   _    _    mrgt @wheel-down @mouse-up @wheel-up XX XX
   _    _    XX   S-9  S-0  XX   _    _    mlft @mouse-left @mouse-down @mouse-right mrgt XX
   _    _    XX   [    ]    XX   _    _    XX   @wheel-left XX @wheel-right XX
-  _    _    _    @mouse-fast @mouse-slow mlft _ @mouse-slow _ _ _ _
+  _    _    _    @mouse-fast @mouse-slow mlft _ _ @mouse-slow _ _ _
   _    _    _    _    _    _
 )
 
@@ -129,6 +129,6 @@
   caps a    s    d    f    g    _    _    y    u    i    o    p    bspc
   lsft z    x    c    v    g    _    _    h    @hm-j @hm-k @hm-l @hm-; '
   lctl 1    2    3    4    5    _    _    n    m    ,    .    /
-  _    _    _    spc  spc  lsft @td6 spc  @td5 _    _    _
+  _    _    _    spc  spc  lsft _    @td6 spc  @td5 _    _
   _    _    _    _    _    _
 )
