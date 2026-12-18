@@ -85,7 +85,7 @@
 
 (deflayer base
   grv  1    2    3    4    5    XX   XX   6    7    8    9    0    del
-  tab  q    w    e    r    t    XX   XX   y    u    i    o    p    bspc
+  tab  q    w    e    r    t    brdn brup y    u    i    o    p    bspc
   esc  @hm-a @hm-s @hm-d @hm-f g voldwn volu h  @hm-j @hm-k @hm-l @hm-; '
   lctl z    x    c    v    b    XX   pp   n    m    ,    .    /
   XX   XX   XX   @td2 @td0 spc  @td6 @td1 @td5 XX   XX   XX
