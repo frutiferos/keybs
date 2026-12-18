@@ -1,0 +1,137 @@
+;; kanata config for the Latitude's built-in keyboard on "bug" (laptop-v9)
+;; Same layout as external.kbd (Borne v9), on the normal QWERTY key positions:
+;; the letters sit one row higher (Q row on the number row, A row on the Q row,
+;; Z row on the home row) and the old bottom letter row is the thumb cluster.
+;; Keys are named here by their PHYSICAL position (what the board sends).
+;; Loaded together with config.kbd; Esc + Delete switches between the two.
+;; F-row is disabled except Insert = screenshot and Delete.
+;; Bottom row disabled; arrows, Page Up and Page Down work as normal.
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+  ;; only the laptop's built-in keyboard
+  ;; (kanata keeps the device list of the file loaded first, config.kbd)
+  linux-dev-names-include (
+    "AT Translated Set 2 keyboard"
+  )
+)
+
+(defsrc
+  esc f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 prtsc ins del
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl lmet lalt spc  ralt rctl
+)
+
+(defvar
+  tap-time 200
+  hold-time 180
+  mouse-interval 10
+  mouse-step 6
+)
+
+(defalias
+  ;; home row mods (Borne v9): A=Super S=Alt D=Ctrl F=Shift, mirrored on the right
+  hm-a (tap-hold $tap-time $hold-time a lmet)
+  hm-s (tap-hold $tap-time $hold-time s lalt)
+  hm-d (tap-hold $tap-time $hold-time d lctl)
+  hm-f (tap-hold $tap-time $hold-time f lsft)
+  hm-j (tap-hold $tap-time $hold-time j rsft)
+  hm-k (tap-hold $tap-time $hold-time k rctl)
+  hm-l (tap-hold $tap-time $hold-time l ralt)
+  hm-; (tap-hold $tap-time $hold-time ; rmet)
+
+  ;; left thumbs, outer to inner
+  ;; TD2: tap = ] (Dal), hold = Super
+  td2 (tap-hold $tap-time $hold-time ] lmet)
+  ;; TD0: tap = Space, hold = numbers layer
+  td0 (tap-hold $tap-time 196 spc (layer-while-held nums))
+
+  ;; right thumbs, inner to outer
+  ;; TD6: tap = Enter, hold = arrows layer
+  td6 (tap-hold $tap-time 100 ret (layer-while-held nav))
+  ;; TD1: tap = Space, hold = brackets + mouse layer, double tap = Backspace
+  td1 (tap-dance 200 (
+    (tap-hold $tap-time 200 spc (layer-while-held brackmouse))
+    bspc
+  ))
+  ;; TD5: tap = [ (Jim), hold = Backspace
+  td5 (tap-hold $tap-time 100 [ bspc)
+
+  ;; mouse
+  mouse-up    (movemouse-up $mouse-interval $mouse-step)
+  mouse-down  (movemouse-down $mouse-interval $mouse-step)
+  mouse-left  (movemouse-left $mouse-interval $mouse-step)
+  mouse-right (movemouse-right $mouse-interval $mouse-step)
+  mouse-slow  (movemouse-speed 40)
+  mouse-fast  (movemouse-speed 250)
+  wheel-up    (mwheel-up 50 120)
+  wheel-down  (mwheel-down 50 120)
+  wheel-left  (mwheel-left 50 120)
+  wheel-right (mwheel-right 50 120)
+
+  gaming-hold (layer-while-held gaming)
+)
+
+;; Combos, by physical key:
+;; U + I  (physical 9 + 0)        = type "clear" and Enter
+;; A + S + I (physical q + w + 0) = gaming layer while held
+;; Esc + Delete = switch to the other config (config.kbd)
+;; The first two are off in the mouse, arrows and numbers layers so I has no delay there
+(defchordsv2
+  (9 0)    (macro c l e a r ret) 50 all-released (brackmouse nav nums)
+  (q w 0)  @gaming-hold          250 all-released (brackmouse nav nums)
+  (esc del) lrld-next             50 all-released ()
+)
+
+(deflayer base
+  XX XX XX XX XX XX XX XX XX XX XX XX XX XX prnt del
+  tab  q    w    e    r    t    brdn brup y    u    i    o    p    bspc
+  esc  @hm-a @hm-s @hm-d @hm-f g voldwn volu h  @hm-j @hm-k @hm-l @hm-; '
+  lctl z    x    c    v    b    XX   pp   n    m    ,    .    /
+  XX   XX   XX   @td2 @td0 spc  XX   @td6 @td1 @td5 XX   XX
+  XX   XX   XX   XX   XX   XX
+)
+
+;; held from TD0 (left middle thumb): Super+0..5 on the left home row, numbers on the right
+(deflayer nums
+  _ _ _ _ _ _ _ _ . _ _ _ _ _ _ _
+  _    _    _    _    _    _    _    _    0    2    4    6    8    XX
+  M-0  M-1  M-2  M-3  M-4  M-5  _    _    kp+  1    3    5    7    9
+  _    _    _    _    _    _    _    _    _    =    kp*  kp/  XX
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _
+)
+
+;; held from TD6 (Enter thumb): arrows, I up / J left / K down / L right
+(deflayer nav
+  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  _    _    _    _    _    _    _    _    XX   pgdn up   _    _    _
+  _    _    _    _    _    _    _    _    pgup left down rght _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _
+)
+
+;; held from TD1 (right middle thumb): brackets on the left, mouse on the right
+(deflayer brackmouse
+  XX XX XX XX XX XX _ _ XX mlft mlft XX XX _ _ XX
+  _    _    XX   S-[  S-]  XX   _    _    mrgt @wheel-down @mouse-up @wheel-up XX XX
+  _    _    XX   S-9  S-0  XX   _    _    mlft @mouse-left @mouse-down @mouse-right mrgt XX
+  _    _    XX   [    ]    XX   _    _    XX   @wheel-left XX @wheel-right XX
+  _    _    _    @mouse-fast @mouse-slow mlft _ _ @mouse-slow _ _ _
+  _    _    _    _    _    _
+)
+
+;; held with A + S + I: Borne gaming layer (left half moved down a row, plain right home row stays)
+(deflayer gaming
+  tab q w e r t _ _ 6 7 8 9 0 _ _ del
+  caps a    s    d    f    g    _    _    y    u    i    o    p    bspc
+  lsft z    x    c    v    g    _    _    h    @hm-j @hm-k @hm-l @hm-; '
+  lctl 1    2    3    4    5    _    _    n    m    ,    .    /
+  _    _    _    spc  spc  lsft _    @td6 spc  @td5 _    _
+  _    _    _    _    _    _
+)
