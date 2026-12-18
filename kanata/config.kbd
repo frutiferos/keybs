@@ -14,6 +14,8 @@
     "Keyboard passthrough"
     "DH747 BCORNE Keyboard"
     "DH747 BCORNE Mouse"
+    ;; the external board has its own config (external.kbd)
+    "SINO WEALTH Gaming Keyboard"
   )
 )
 
