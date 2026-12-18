@@ -78,9 +78,10 @@
 ;; Combos, by physical key:
 ;; U + I  (physical 9 + 0)        = type "clear" and Enter
 ;; A + S + I (physical q + w + 0) = gaming layer while held
+;; Both are off in the mouse, arrows and numbers layers so I has no delay there
 (defchordsv2
-  (9 0)    (macro c l e a r ret) 50 all-released ()
-  (q w 0)  @gaming-hold          250 all-released ()
+  (9 0)    (macro c l e a r ret) 50 all-released (brackmouse nav nums)
+  (q w 0)  @gaming-hold          250 all-released (brackmouse nav nums)
 )
 
 (deflayer base
