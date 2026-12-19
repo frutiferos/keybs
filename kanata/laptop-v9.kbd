@@ -27,7 +27,7 @@
 
 (defvar
   tap-time 200
-  hold-time 180
+  hold-time 205
   mouse-interval 10
   mouse-step 6
 )
