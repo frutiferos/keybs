@@ -90,7 +90,7 @@
   esc  @hm-a @hm-s @hm-d @hm-f g voldwn volu h  @hm-j @hm-k @hm-l @hm-; '
   lctl z    x    c    v    b    XX   pp   n    m    ,    .    /
   XX   XX   @td2 @td0 spc  XX   XX   @td6 @td1 @td5 XX   XX
-  XX   spc  @td0 XX   @td1 @td6
+  XX   @td2 @td0 XX   @td1 @td5
 )
 
 ;; held from TD0 (left middle thumb): Super+0..5 on the left home row, numbers on the right
