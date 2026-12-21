@@ -73,6 +73,9 @@
   wheel-right (mwheel-right 50 120)
 
   gaming-hold (layer-while-held gaming)
+
+  ;; brightness key: tap or hold = brightness up, tap then hold = brightness down
+  bright (tap-dance 150 (brup brdn))
 )
 
 ;; Combos, by physical key:
@@ -86,7 +89,7 @@
 
 (deflayer base
   grv  1    2    3    4    5    XX   XX   6    7    8    9    0    del
-  tab  q    w    e    r    t    brdn brup y    u    i    o    p    bspc
+  tab  XX   q    w    e    r    t    @bright y    u    i    o    p    bspc
   esc  @hm-a @hm-s @hm-d @hm-f g voldwn volu h  @hm-j @hm-k @hm-l @hm-; '
   lctl z    x    c    v    b    XX   pp   n    m    ,    .    /
   XX   XX   XX   @td2 @td0 spc  XX   @td6 @td1 @td5 XX   XX
