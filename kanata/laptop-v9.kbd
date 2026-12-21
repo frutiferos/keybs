@@ -51,7 +51,7 @@
 
   ;; right thumbs, inner to outer
   ;; TD6: tap = Enter, hold = arrows layer
-  td6 (tap-hold $tap-time 100 ret (layer-while-held nav))
+  td6 (tap-hold $tap-time 200 ret (layer-while-held nav))
   ;; TD1: tap = Space, hold = brackets + mouse layer, double tap = Backspace
   td1 (tap-dance 200 (
     (tap-hold $tap-time 200 spc (layer-while-held brackmouse))
