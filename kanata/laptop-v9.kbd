@@ -1,5 +1,5 @@
 ;; kanata config for the Latitude's built-in keyboard on "bug" (laptop-v9)
-;; Same layout as external.kbd (Borne v9), on the normal QWERTY key positions:
+;; Same layout as external.kbd (Borne v11.1), on the normal QWERTY key positions:
 ;; the letters sit one row higher (Q row on the number row, A row on the Q row,
 ;; Z row on the home row) and the old bottom letter row is the thumb cluster.
 ;; Keys are named here by their PHYSICAL position (what the board sends).
@@ -27,13 +27,13 @@
 
 (defvar
   tap-time 200
-  hold-time 205
+  hold-time 200
   mouse-interval 10
   mouse-step 6
 )
 
 (defalias
-  ;; home row mods (Borne v9): A=Super S=Alt D=Ctrl F=Shift, mirrored on the right
+  ;; home row mods (Borne v11.1): A=Super S=Alt D=Ctrl F=Shift, mirrored on the right
   hm-a (tap-hold $tap-time $hold-time a lmet)
   hm-s (tap-hold $tap-time $hold-time s lalt)
   hm-d (tap-hold $tap-time $hold-time d lctl)
@@ -49,10 +49,13 @@
   ;; TD0: tap = Space, hold = numbers layer
   td0 (tap-hold $tap-time 196 spc (layer-while-held nums))
 
+  ;; TD7 (left inner thumb): tap = Space, hold = arrows layer
+  td7 (tap-hold $tap-time 200 spc (layer-while-held nav))
+
   ;; right thumbs, inner to outer
   ;; TD6: tap = Enter, hold = arrows layer
-  td6 (tap-hold $tap-time 100 ret (layer-while-held nav))
-  ;; TD1: tap = Space, hold = brackets + mouse layer, double tap = Backspace
+  td6 (tap-hold $tap-time 200 ret (layer-while-held nav))
+  ;; TD1: tap = Space, hold = number pad + mouse layer, double tap = Backspace
   td1 (tap-dance 200 (
     (tap-hold $tap-time 200 spc (layer-while-held brackmouse))
     bspc
@@ -66,7 +69,6 @@
   mouse-left  (movemouse-left $mouse-interval $mouse-step)
   mouse-right (movemouse-right $mouse-interval $mouse-step)
   mouse-slow  (movemouse-speed 40)
-  mouse-fast  (movemouse-speed 250)
   wheel-up    (mwheel-up 50 120)
   wheel-down  (mwheel-down 50 120)
   wheel-left  (mwheel-left 50 120)
@@ -92,37 +94,37 @@
   tab  q    w    e    r    t    brdn brup y    u    i    o    p    bspc
   esc  @hm-a @hm-s @hm-d @hm-f g voldwn volu h  @hm-j @hm-k @hm-l @hm-; '
   lctl z    x    c    v    b    XX   pp   n    m    ,    .    /
-  XX   XX   @td2 @td0 spc  XX   XX   @td6 @td1 @td5 XX   XX
+  XX   XX   @td2 @td0 @td7 XX   XX   @td6 @td1 @td5 XX   XX
   XX   @td2 @td0 XX   @td1 @td5
 )
 
-;; held from TD0 (left middle thumb): Super+0..5 on the left home row, numbers on the right
+;; held from TD0 (left middle thumb): Super+0..5 on the left home row, Super+Left/Right on E/R, numbers on the right
 (deflayer nums
-  _ _ _ _ _ _ _ _ . _ _ _ _ _ _ _
-  _    _    _    _    _    _    _    _    0    2    4    6    8    XX
-  M-0  M-1  M-2  M-3  M-4  M-5  _    _    kp+  1    3    5    7    9
+  _    _    _    _    _    _    _    _    XX   XX   XX   XX   XX   _    _    XX
+  _    _    _    M-left M-rght _    _    _    1    2    3    4    5    XX
+  M-0  M-1  M-2  M-3  M-4  M-5  _    _    6    7    8    9    0    XX
   _    _    _    _    _    _    _    _    _    =    kp*  kp/  XX
   _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _
 )
 
-;; held from TD6 (Enter thumb): arrows, I up / J left / K down / L right
+;; held from TD6 (Enter thumb) or TD7 (left inner thumb): brackets on the left, arrows, I up / J left / K down / L right
 (deflayer nav
-  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-  _    _    _    _    _    _    _    _    XX   pgdn up   _    _    _
-  _    _    _    _    _    _    _    _    pgup left down rght _    _
-  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    XX   [    ]    XX   _    _    _    _    _    _    _    _    _    _    _
+  _    XX   S-[  S-]  XX   _    _    _    XX   pgdn up   _    _    _
+  _    XX   S-9  S-0  XX   _    _    _    pgup left down rght _    _
+  _    XX   XX   XX   _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _    _    _    _    _    _    _
   _    _    _    _    _    _
 )
 
-;; held from TD1 (right middle thumb): brackets on the left, mouse on the right
+;; held from TD1 (right middle thumb): number pad on the left, mouse on the right
 (deflayer brackmouse
-  XX XX XX XX XX XX _ _ XX mlft mlft XX XX _ _ XX
-  _    _    XX   S-[  S-]  XX   _    _    mrgt @wheel-down @mouse-up @wheel-up XX XX
-  _    _    XX   S-9  S-0  XX   _    _    mlft @mouse-left @mouse-down @mouse-right mrgt XX
-  _    _    XX   [    ]    XX   _    _    XX   @wheel-left XX @wheel-right XX
-  _    _    @mouse-fast @mouse-slow mlft _ _ _ @mouse-slow _ _ _
+  XX   XX   XX   XX   XX   XX   _    _    @wheel-left mlft mlft mlft @wheel-right _    _    XX
+  XX   kp+  1    2    3    kp-  _    _    mrgt @wheel-down @mouse-up @wheel-up XX   XX
+  kp*  kp-  4    5    6    kp+  _    _    mlft @mouse-left @mouse-down @mouse-right mrgt XX
+  XX   kp/  7    8    9    kp*  _    _    XX   home XX   end  XX
+  _    _    .    0    @mouse-slow _    _    XX   @mouse-slow prnt _    _
   _    _    _    _    _    _
 )
 
